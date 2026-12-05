@@ -1,0 +1,9 @@
+[package]
+name = "SIGNAL//NULL"
+version = "0.1.0"
+id = "com.quix.signalnull"
+authors = ["qui-x"]
+description = "Experimental atomic evolution side-scroller"
+
+[package.metadata.android]
+build_targets = ["aarch64-linux-android", "armv7-linux-androideabi"]
