@@ -1,0 +1,44 @@
+name: SIGNAL//NULL Android APK
+
+on:
+  push:
+    branches: [ "feature/signal-null-atomic-game" ]
+    paths:
+      - "signal-null/**"
+      - ".github/workflows/signal-null-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android, armv7-linux-androideabi
+      - uses: android-actions/setup-android@v3
+      - name: Install Android NDK
+        run: sdkmanager "ndk;27.2.12479018"
+      - name: Install cargo-quad-apk
+        run: cargo install cargo-quad-apk --locked
+      - name: Build Android APK
+        working-directory: signal-null
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
+        run: cargo quad-apk build --release
+      - name: Locate APK
+        id: apk
+        run: |
+          APK="$(find signal-null -type f -name '*.apk' | head -n 1)"
+          test -n "$APK" || (echo "APK not found after build" && exit 1)
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signal-null-android-apk
+          path: ${{ steps.apk.outputs.path }}
+          if-no-files-found: error
+          retention-days: 14
